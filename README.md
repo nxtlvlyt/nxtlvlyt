@@ -1,5 +1,10 @@
 # Pushing Local AI Forward — For Intel Arc & The Entire Open-Weight Community
 
+[![B-Line Stars](https://img.shields.io/github/stars/nxtlvlyt/b-line?style=for-the-badge&logo=github&color=0284c7&label=B-Line%20Stars)](https://github.com/nxtlvlyt/b-line)
+[![Latest Release](https://img.shields.io/github/v/release/nxtlvlyt/b-line?style=for-the-badge&color=4f46e5&label=Latest)](https://github.com/nxtlvlyt/b-line/releases/latest)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-nxtlvltech-f59e0b?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/nxtlvltech)
+[![X Follow](https://img.shields.io/badge/X-@nxtlvltech-111827?style=for-the-badge&logo=x&logoColor=white)](https://x.com/nxtlvltech)
+
 Models are getting smaller, smarter, and more capable every month — and it's up to the community to push open software forward so everyone can run them locally at real-world speeds.
 
 When I started building a **12× Intel Arc Pro B70** lab, almost everyone said *"don't buy Intel, it lacks the software."* NVIDIA didn't start with today's software ecosystem either. Intel Arc silicon is genuinely strong hardware — bridging the gap between great hardware and great software is inevitable. At the same time, my work isn't only for Intel: the **DBlaze speculative drafters** we train (shipped in standard `safetensors` and native `llama.cpp` GGUF) are built to speed up local AI for **everyone** — NVIDIA, AMD, Intel, and Apple Silicon users alike.
