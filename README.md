@@ -13,8 +13,8 @@ When I started building a **12× Intel Arc Pro B70** lab, almost everyone said *
 
 ### What I Build
 
-- **[B-Line (`nxtlvlyt/b-line`)](https://github.com/nxtlvlyt/b-line)** — High-throughput Intel Arc Pro B70 / B65 / B60 inference engine with custom SYCL/ESIMD/XMX kernels, `TP1`/`TP2`/`TP4` fused INT8 peer mailboxes, rotated 4-bit KV (`8× 1M` context), multi-slot serving (`1–8` concurrent users), 57× prefix caching, Host-RAM/NVMe KV swap, Vision (GPU & zero-VRAM CPU offload), and lossless copy lookup.
-- **[DBlaze Speculative Drafters (Cross-Platform)](https://huggingface.co/collections/nxtlvltech/dblaze-speculative-drafters-cross-platform-6b284d950f70562767078ac7)** — Zero-contamination, lossless DFlash-2 drafters trained **purely inside Intel Arc Pro B70 VRAM** (including a **2.77B full-weight unfrozen** Muse-Glimmer drafter on 8× B70), released in standard Hugging Face `safetensors` and native `llama.cpp` GGUF (`bf16`/`q8_0`) so any GPU or engine that supports DFlash can benefit.
+- **[B-Line (`nxtlvlyt/b-line`)](https://github.com/nxtlvlyt/b-line)** — High-throughput Intel Arc Pro B70 / B65 / B60 inference engine (oneAPI `2026.2+`) with custom SYCL/ESIMD/XMX kernels, `TP1`/`TP2`/`TP4` fused INT8 peer mailboxes, rotated 4-bit KV (`1M` / `8× 1M` context), multi-slot serving (`1–8` concurrent users), 57× prefix caching, Host-RAM/NVMe KV swap, Vision (GPU & zero-VRAM CPU offload), lossless copy lookup, and full OpenAI (`/v1/chat/completions`, `/v1/responses`) + Anthropic (`/v1/messages`) APIs.
+- **[DBlaze Speculative Drafters (Cross-Platform)](https://huggingface.co/collections/nxtlvltech/dblaze-speculative-drafters-cross-platform-6b284d950f70562767078ac7)** — Zero-contamination, lossless DFlash-2 drafters trained **purely inside Intel Arc Pro B70 VRAM** (including a **2.77B full-weight unfrozen** Muse-Glimmer drafter on 8× B70 and a `48K`-trajectory **NemoChonk `DBlaze-2 V2`** drafter on 12× B70), released in standard Hugging Face `safetensors` and native `llama.cpp` GGUF (`bf16`/`q8_0`/`q4_k_m`) so any GPU or engine that supports DFlash can benefit.
 - **Mixed-Precision Quantization (`bline-quant`)** — Calibrated 5-domain imatrix packs (`B22`, `A18`, `IQ4-XS`, `W4-g32`), byte-exact QAT overlays, and compact `Q8-g128` Vision packs with verified `SHA256SUMS`.
 
 ---
@@ -29,7 +29,9 @@ All B-Line `v1.4.0+` headlines follow our public **[Release & Benchmark Conditio
 | **[Qwen4-35B-A3B](https://huggingface.co/collections/nxtlvltech/qwen4-and-qwen38-for-intel-arc-pro-b70-b-line-6b284d95f4db6fa5d5a64c7c)** *(INT4 + DFlash-2 / DBlaze-FT)* | 1× / 2× Arc Pro B70 | **322–334 / 439–443 tok/s** *(1 user)* | **1,122 tok/s** across 16 concurrent users (`2× B70`), `1M` context tested, `1,500+` Qwen4 HF downloads (`1,700+` total across repos) |
 | **Qwen3.8-Flash-Next** *(Sparse QSA + DFlash-2)* | 4× Arc Pro B70 | Production 64-slot serving *(no published tok/s table yet)* | Multi-card peer fabric + NVMe Tier-2 KV spill |
 | **[DeepSeek-V4.1-Flash](https://huggingface.co/collections/nxtlvltech/deepseek-v41-flash-for-intel-arc-pro-b70-b-line-6b284d95fa481a47713b6e48)** *(IQ / FP4)* | 6× Arc Pro B70 | `1M` context + NVMe slot reload | `~7.3 s` engine / `11.1 s` wall `1M` NVMe slot reload, custom B-Line IQ kernels |
-| **Mistral NemoChonk-95B-A7B** *(In Progress)* | 1× / 2× / 4× Arc Pro B70 | Preview live (`66 tok/s` baseline) | Full SOTA `TP2/TP4`, `ReLU²` scan, MTP & multi-slot upgrade underway |
+| **[NemoChonk-Nano-95B-A7B](https://huggingface.co/collections/nxtlvltech/nemochonk-nano-95b-a7b-for-intel-arc-pro-b70-b-line-6b2886f36e1c007798e54508)** *(v1.4.2: `MXFP4+Q8_0` / `2× B60` Mixed + `DBlaze-2 V2`)* | 4× B70 / 2× B70 / 2× B60\* | **137.5 / 116.9 / 89.9 tok/s** *(model-card `T=1.0`, Copy OFF)* | **155.8 / 133.4 / 99.6 tok/s** greedy (separate), `1M` ctx (`13.8–16.0 GiB/card` on 4× B70), `2× B60` Mixed Pack `KL 0.0568` beating Unsloth `UD-IQ3_XXS` (`22.8 GiB/card` @ `128K`), Pixtral Vision `1.09 s` GPU / `2.73 s` CPU |
+
+*\*`2× B60` Mixed Pack measured on 2× B70 confirming `<= 23.0 GiB/card` (`22.79 GiB`) VRAM fit at `128K` context.*
 
 ---
 
