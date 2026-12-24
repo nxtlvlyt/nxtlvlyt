@@ -7,42 +7,41 @@
 
 Models are getting smaller, smarter, and more capable every month — and it's up to the community to push open software forward so everyone can run them locally at real-world speeds.
 
-When I started building a **12× Intel Arc Pro B70** lab, almost everyone said *"don't buy Intel, it lacks the software."* NVIDIA didn't start with today's software ecosystem either. Intel Arc silicon is genuinely strong hardware — bridging the gap between great hardware and great software is inevitable. At the same time, my work isn't only for Intel: the **DBlaze speculative drafters** we train (shipped in standard `safetensors` and native `llama.cpp` GGUF) are built to speed up local AI for **everyone** — NVIDIA, AMD, Intel, and Apple Silicon users alike.
+When I started building a **12× Intel Arc Pro B70** lab, almost everyone said *"don't buy Intel, it lacks the software."* NVIDIA didn't start with today's software ecosystem either. Intel Arc silicon is genuinely strong hardware — bridging the gap between great hardware and great software is inevitable. At the same time, my work isn't only for Intel: the **DBlaze speculative drafters** and **clean-room cross-model DeepSeek Engram grafts** we build are released openly so **NVIDIA, AMD, Intel, and Apple Silicon** users can all benefit.
 
 ---
 
 ### What I Build
 
-- **[B-Line (`nxtlvlyt/b-line`)](https://github.com/nxtlvlyt/b-line)** — High-throughput Intel Arc Pro B70 / B65 / B60 & Panther Lake `Arc B390` inference engine (**[`v1.4.4`](https://github.com/nxtlvlyt/b-line/releases/tag/v1.4.4)**, `bline-server`, oneAPI `2026.2+`) with custom SYCL/ESIMD/XMX kernels (5-for-5 XMX prefill over `xe-serve` `7,128 → 5,075 tok/s` = `2.65×` at `256K`, `238.0 tok/s` `4× B70` / `176.4 tok/s` `2× B70` NemoChonk at `T=1.0`, `1M` NIAH `4/4 PASS` at `2,013 tok/s`), `TP1`/`TP2`/`TP4` fused INT8 peer mailboxes, rotated 4-bit KV (`1M` / `8× 1M` context), multi-slot serving (`1–8` concurrent users, `491` wall / `682` sum-dec `C=8` on `4× B70`), 57× prefix caching, persistent Host-RAM/NVMe KV swap, Vision (GPU & zero-VRAM CPU offload, incl. HEIC/AVIF/WebP), lossless copy lookup, and full OpenAI (`/v1/chat/completions`, `/v1/responses`) + Anthropic (`/v1/messages`) APIs.
-- **[DBlaze Speculative Drafters (Cross-Platform)](https://huggingface.co/collections/nxtlvltech/dblaze-speculative-drafters-cross-platform-6b284d950f70562767078ac7)** — Zero-contamination, lossless DFlash-2 drafters trained **purely inside Intel Arc Pro B70 VRAM** (including a **2.77B full-weight unfrozen** Muse-Glimmer drafter on 8× B70 and a `48K`-trajectory **NemoChonk `DBlaze-2 V2`** drafter on 12× B70), released in standard Hugging Face `safetensors` and native `llama.cpp` GGUF (`bf16`/`q8_0`/`q4_k_m`) so any GPU or engine that supports DFlash can benefit.
-- **Mixed-Precision Quantization (`bline-quant`)** — Calibrated 5-domain imatrix packs (`B22`, `A18`, `IQ4-XS`, `W4-g32`), byte-exact QAT overlays, and compact `Q8-g128` Vision packs with verified `SHA256SUMS`.
+- **[B-Line (`nxtlvlyt/b-line`)](https://github.com/nxtlvlyt/b-line)** — High-throughput Intel Arc Pro B70 / B65 / B60 / B50, Arc B580 (12 GB), & Panther Lake `Arc B390` inference engine (**[`v1.5.2`](https://github.com/nxtlvlyt/b-line/releases/tag/v1.5.2)**, `bline-server`, oneAPI `2026.2+`) with custom SYCL/ESIMD/XMX kernels, **`1M` `KVQSA-V3` XMX sparse attention**, clean-room cross-model **DeepSeek Engram grafts**, native **GPU & zero-VRAM CPU Vision**, `TP1`/`TP2`/`TP4` peer mailboxes, multi-slot serving (`1–16` concurrent streams), persistent Host-RAM/NVMe KV spill, and full OpenAI (`/v1/chat/completions`, `/v1/responses`) + Anthropic (`/v1/messages`) APIs.
+- **[DBlaze Speculative Drafters (Cross-Platform)](https://huggingface.co/collections/nxtlvltech/dblaze-speculative-drafters-cross-platform-6b284d950f70562767078ac7)** — Zero-contamination, lossless DFlash-2 drafters trained **purely inside Intel Arc Pro B70 VRAM** (`5,600+` HF downloads), released in standard Hugging Face `safetensors` and native `llama.cpp` GGUF so any GPU or engine supporting DFlash benefits.
+- **[Cross-Model DeepSeek Engram Grafts](https://huggingface.co/collections/nxtlvltech/deepseek-engram-grafts-cross-platform-6b2b101729dd552d52c47cc9)** — Tiny `~56–80 MB` clean-room Apache-2.0 bridges that graft DeepSeek's frozen `94.6 GiB` Layer-1 Engram memory table onto other open-weight models (`Cascade 3`, `Muse-Glimmer`, `B-Line Mini`, `NemoChonk`) with **`0.000%` false triggers** on shuffled controls.
 
 ---
 
-### Verified Benchmarks on Intel Arc Pro B70
+### Verified Benchmarks on Intel Arc (`B-Line v1.5.2`)
 
 <p align="center">
-  <a href="https://github.com/nxtlvlyt/b-line/releases/tag/v1.4.4"><img src="https://raw.githubusercontent.com/nxtlvlyt/b-line/main/docs/images/nemo-b70-hero.png" alt="NemoChonk-Nano-95B-A7B v1.4.4 on Intel Arc Pro B70 &amp; B60" width="100%"></a>
+  <a href="https://github.com/nxtlvlyt/b-line/releases/tag/v1.5.2"><img src="https://raw.githubusercontent.com/nxtlvlyt/b-line/main/docs/images/nemo-b70-hero.png" alt="B-Line v1.5.2 on Intel Arc Pro B70 &amp; B60" width="100%"></a>
 </p>
 
 All B-Line `v1.4.0+` headlines follow our public **[Release & Benchmark Conditions](https://github.com/nxtlvlyt/b-line/blob/main/docs/RELEASE-CONDITIONS.md)**: real model-card sampling (`temp=1.0`, thinking ON), held-out multi-prompt suites, full vocab, copy lookup OFF, and **`FAULT_DELTA = 0`** across GPU/PCIe/IPMI checks.
 
-| Model | Setup | Headline Throughput | Key Highlights |
+| Model (Unified HF Hub) | Setup | Headline Throughput | Key Highlights |
 |---|---|---|---|
-| **[NemoChonk-Nano-95B-A7B](https://huggingface.co/collections/nxtlvltech/nemochonk-nano-95b-a7b-for-intel-arc-pro-b70-b-line-6b2886f36e1c007798e54508)** *(v1.4.4: Zero-Flag `bline-server` + `DBlaze-2 V2`)* | 4× B70 / 2× B70 / 2× B60\* | **238.0 / 176.4 / 119.6 tok/s** *(`T=1.0, p=0.95`, Copy OFF)* | Beats `xe-serve` `172.2` peak OOTB on `2× B70`; greedy `264.2 / 186.2–187.0 (195.2 med) / 126.3` (separate); `C=8` `491` wall / `682` sum (`4× B70`, `708` greedy) & `388` wall / `526` sum (`2× B70`, `402` greedy); 5-for-5 XMX prefill `7,128 → 5,075` (`2.65×` `xe-serve`); **`1M` NIAH `4/4 PASS` at `2,013 tok/s`**; `2× B60` `4K` `4,450` / `128K` `3,596`; `1× B70` `4K` `1,344` (`5.44×`) & `61.9` Plain; `10/10` lossless |
-| **[Muse-Glimmer-1.5-30B](https://huggingface.co/collections/nxtlvltech/muse-glimmer-15-30b-for-intel-arc-pro-b70-b-line-6b280d38faec90e5a11d77ab)** *(QAT g256 + DBlaze)* | 1× / 2× / 4× Arc Pro B70 | **165 / 244 / 318 tok/s** *(model-card `temp=1.0`)* | **303 / 399 tok/s** HTTP greedy (`2×`/`4×`), `8× 1M` ctx (`--kv int4`), GPU & zero-VRAM CPU Vision, 57× prefix cache, 111 ms RAM KV restore |
-| **[Qwen4-35B-A3B](https://huggingface.co/collections/nxtlvltech/qwen4-and-qwen38-for-intel-arc-pro-b70-b-line-6b284d95f4db6fa5d5a64c7c)** *(INT4 + DFlash-2 / DBlaze-FT)* | 1× / 2× Arc Pro B70 | **322–334 / 439–443 tok/s** *(1 user)* | **1,122 tok/s** across 16 concurrent users (`2× B70`), `1M` context tested, `1,500+` Qwen4 HF downloads (`1,700+` total across repos) |
-| **Qwen3.8-Flash-Next** *(Sparse QSA + DFlash-2)* | 4× Arc Pro B70 | Production 64-slot serving *(no published tok/s table yet)* | Multi-card peer fabric + NVMe Tier-2 KV spill |
-| **[DeepSeek-V4.1-Flash](https://huggingface.co/collections/nxtlvltech/deepseek-v41-flash-for-intel-arc-pro-b70-b-line-6b284d95fa481a47713b6e48)** *(IQ / FP4)* | 6× Arc Pro B70 | `1M` context + NVMe slot reload | `~7.3 s` engine / `11.1 s` wall `1M` NVMe slot reload, custom B-Line IQ kernels |
-
-*\*`2× B60` Mixed Pack (`41.38 GiB`, `KL 0.0568`) verified on `2× B70` with `batch=1024` (`21.95 GiB/card` 4K prefill, `22.03 GiB/card` 128K prefill; auto `fit_batch` enforces the `0.5 GiB` reserve `<= 22.8 GiB/card` on 24 GB B60).*
+| **[Nemotron-Labs-Cascade-3-30B-A3B](https://huggingface.co/nxtlvltech/Nemotron-Labs-Cascade-3-30B-A3B-B-Line)** *(v1.5.2: Mamba-2 + MoE + `DBlaze-V2` + Engram)* | `1× / 2× B70`, `B60`, `B50`, `B580` | **157.0 / 160.1 tok/s** *(`1× B70`, `T=1.0` / Greedy, `195.2` p90)* | **`130.3` plain (`97.7%` B70 read floor)**, `3,037 / 4,677 tok/s` 4K prefill, **`704 tok/s` `2× B70 C=16`**, 5 `imatrix` tiers down to `12 GB B580`, **`+12.5 pp` strict / `+5.0 pp` entity / `+8.3 pp` 3D-CAD** DeepSeek Engram (`+79 MiB`, `0.000%` shuffled), `39.5 MB` Vision preview |
+| **[B-Line Mini (`Inkling-2-Mini 26B-A3B`)](https://huggingface.co/nxtlvltech/B-Line-Mini-Inkling-2-Mini)** *(v1.5.2: Looped Transformer + `KVQSA` + `SelfSpecLoRA` + `Vision-Q8`)* | `1× B70`, `B60`, `B50`, `B580 (12 GB)` | **77.5–81.0 / 89.6 tok/s** *(`1× B70`)* · **63.85 tok/s** *(`11.18 GiB` B580)* | **`2.68×` 128K `KVQSA`** (`45 MB`), **`31 MB` `SelfSpecLoRA`** (`8.4×` less VRAM), **LIVE `316 MiB` `Vision-Q8`** (`10.8 ms` GPU / `0` VRAM CPU), `Coda L18` Engram (`-1.84%` PPL, `0` QA regressions) |
+| **[Muse-Glimmer-1.5-30B](https://huggingface.co/nxtlvltech/Muse-Glimmer-1.5-30B-B-Line)** *(QAT g256 + `KVQSA-V3` + `DBlaze-P8` + Engram)* | `1× / 2× / 4× B70`, `2× B60` | **165 / 244 / 318 tok/s** *(`T=1.0`)* · **101.7 / 418.7 tok/s** *(`1M` / `8×120K` `KVQSA`)* | **`1× B70 1M` ctx in `21.85 GiB`** (`+86%`), **`2× B70 8×120K` Host-KV `418.7 tok/s` (`+46%`)**, `2× B60` community-verified `16×131K` slots at `584 tok/s` agg, GPU & zero-VRAM CPU Vision |
+| **[NemoChonk-Nano-95B-A7B](https://huggingface.co/nxtlvltech/NemoChonk-Nano-95B-A7B-B-Line)** *(GDP + `DBlaze-V2` + Engram + Vision)* | `4× B70 / 2× B70 / 2× B60` | **238.0 / 176.4 / 119.6 tok/s** *(`T=1.0`, Copy OFF)* | `C=8` `491` wall / `682` sum (`4× B70`), XMX prefill `7,128 → 5,075 tok/s`, **`1M` NIAH `4/4 PASS` at `2,013 tok/s`**, `10/10` lossless |
+| **[Qwen4-35B-A3B](https://huggingface.co/collections/nxtlvltech/qwen4-and-qwen38-for-intel-arc-pro-b70-b-line-6b284d95f4db6fa5d5a64c7c)** *(INT4 + `DBlaze-FT`)* | `1× / 2× B70`, `2× B60` | **322–334 / 439–443 tok/s** *(1 user)* | **`1,122 tok/s`** across `16` concurrent users (`2× B70`), `8,259 tok/s` 8K prefill (`2× B60`), `1M` context tested |
+| **[DeepSeek-V4.1-Flash](https://huggingface.co/collections/nxtlvltech/deepseek-v41-flash-for-intel-arc-pro-b70-b-line-6b284d95fa481a47713b6e48)** *(IQ / FP4)* | `4× / 6× Arc Pro B70` | `1M` context + NVMe slot reload | `~7.3 s` engine / `11.1 s` wall `1M` NVMe slot reload, custom B-Line IQ kernels *(SOTA V2 overhaul in progress)* |
 
 ---
 
 ### Open Standards & Attribution
 
 - **Transparent Benchmarks:** Every pack ships with `SHA256SUMS` and reproduction scripts; greedy, CLI, and copy-lookup numbers are always labeled separately from model-card sampling.
-- **Upstream Credit:** B-Line is an extensively modified fork of [Niluthon's Xenithium](https://github.com/Niluthon/Xenithium) (Apache-2.0); all upstream models (Meta, Qwen, DeepSeek, Mistral) and community contributors (`#57`, `#71`, etc.) are credited in each repository.
+- **Upstream Credit:** B-Line is an extensively modified fork of [Niluthon's Xenithium](https://github.com/Niluthon/Xenithium) (Apache-2.0); all upstream models (NVIDIA, Thinking Machines, Meta, Mistral, Qwen, DeepSeek) and community contributors are credited in each repository.
 
 ---
 
@@ -51,5 +50,6 @@ All B-Line `v1.4.0+` headlines follow our public **[Release & Benchmark Conditio
 Always happy to collaborate with hardware teams, open-weight labs, and local AI builders working to make local inference faster across every platform.
 
 - **Hugging Face:** [huggingface.co/nxtlvltech](https://huggingface.co/nxtlvltech)
+- **Live Showcase:** [huggingface.co/spaces/nxtlvltech/b-line-intel-arc-showcase](https://huggingface.co/spaces/nxtlvltech/b-line-intel-arc-showcase)
 - **X / Twitter:** [@nxtlvltech](https://x.com/nxtlvltech)
 - **Flagship Repo:** [github.com/nxtlvlyt/b-line](https://github.com/nxtlvlyt/b-line)
